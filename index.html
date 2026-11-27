@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Mahfudzot: Man Jadda Wajada - Ustadz Joe Syahida</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (3D Pixar playful feel), Amiri (Arabic), Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for interactive sound effects (No external files needed) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Three.js for 3D Pixar-style animated floating background island/gems -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* Custom Pixar 3D Claymorphism & Soft Toy Aesthetic */
+        :root {
+            --pixar-blue: #3B82F6;
+            --pixar-yellow: #FBBF24;
+            --pixar-emerald: #10B981;
+            --pixar-coral: #F43F5E;
+            --pixar-purple: #8B5CF6;
+            --bg-cream: #FFFBEB;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #E0F2FE 0%, #FEF3C7 50%, #FCE7F3 100%);
+            overflow-x: hidden;
+            color: #1E293B;
+        }
+
+        h1, h2, h3, .font-pixar {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-arabic {
+            font-family: 'Amiri', serif;
+            direction: rtl;
+        }
+
+        /* 3D Toy Card Effect */
+        .pixar-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 4px solid #FFFFFF;
+            box-shadow: 
+                0 20px 25px -5px rgba(0, 0, 0, 0.08),
+                0 8px 10px -6px rgba(0, 0, 0, 0.04),
+                inset 0 -6px 0 rgba(0, 0, 0, 0.06),
+                inset 0 6px 12px rgba(255, 255, 255, 0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        .pixar-card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* 3D Squishy Buttons */
+        .pixar-btn {
+            font-family: 'Fredoka', sans-serif;
+            border-radius: 20px;
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15), 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .pixar-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15), 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .pixar-btn-active {
+            transform: translateY(2px);
+            ring: 4px solid #FBBF24;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2), inset 0 3px 6px rgba(255,255,255,0.5);
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1.5deg); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Canvas Container */
+        #three-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #60A5FA;
+            border-radius: 10px;
+            border: 2px solid white;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-300 selection:text-slate-900">
+
+    <!-- 3D Background Canvas -->
+    <div id="three-bg"></div>
+
+    <!-- Custom Toast / Message Box (Replacing alert) -->
+    <div id="toast-box" class="fixed top-5 right-5 z-50 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="pixar-card bg-white px-6 py-4 flex items-center gap-3 border-4 border-amber-300">
+            <span id="toast-icon" class="text-2xl">🌟</span>
+            <div>
+                <h4 id="toast-title" class="font-pixar font-bold text-slate-800 text-base">Hebat!</h4>
+                <p id="toast-msg" class="text-sm text-slate-600">Pesan notifikasi</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Top Bar -->
+    <header class="w-full max-w-6xl mx-auto pt-4 px-4 sm:px-6">
+        <div class="pixar-card px-5 py-4 flex flex-col md:flex-row items-center justify-between gap-4 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 text-white border-white/80">
+            <div class="flex items-center gap-4">
+                <!-- 3D Styled Mascot Badge -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-400 flex items-center justify-center text-3xl sm:text-4xl shadow-inner border-4 border-white animate-float shrink-0">
+                    👳‍♂️
+                </div>
+                <div>
+                    <span class="inline-block bg-white/25 backdrop-blur-sm text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-1">
+                        Kelas 1 SMP • Pondok Pesantren
+                    </span>
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight drop-shadow-sm">
+                        Mahfudzot: Man Jadda Wajada
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Sound & Stars Counter -->
+            <div class="flex items-center gap-3 self-end md:self-center">
+                <div class="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl border-2 border-white/40 flex items-center gap-2">
+                    <span class="text-xl">⭐</span>
+                    <span class="font-pixar font-bold text-lg" id="star-score">0</span>
+                    <span class="text-xs opacity-90 hidden sm:inline">Poin Santri</span>
+                </div>
+                <button onclick="toggleSound()" id="sound-btn" class="pixar-btn bg-amber-400 hover:bg-amber-300 text-slate-900 p-3 rounded-2xl font-bold flex items-center justify-center" title="Suara Efek">
+                    <i class="fas fa-volume-up text-lg" id="sound-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 6 Navigation Menu Pills (Responsive Grid/Flex) -->
+        <nav class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+            <button onclick="switchTab('tab1')" id="btn-tab1" class="pixar-btn bg-rose-500 hover:bg-rose-400 text-white py-3 px-3 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-1 text-center">
+                <span class="text-xl">🔥</span>
+                <span>1. Pantang Menyerah</span>
+            </button>
+            <button onclick="switchTab('tab2')" id="btn-tab2" class="pixar-btn bg-amber-400 hover:bg-amber-300 text-slate-900 py-3 px-3 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-1 text-center">
+                <span class="text-xl">🦁</span>
+                <span>2. Percaya Diri</span>
+            </button>
+            <button onclick="switchTab('tab3')" id="btn-tab3" class="pixar-btn bg-emerald-500 hover:bg-emerald-400 text-white py-3 px-3 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-1 text-center">
+                <span class="text-xl">📖</span>
+                <span>3. Materi Mahfudzot</span>
+            </button>
+            <button onclick="switchTab('tab4')" id="btn-tab4" class="pixar-btn bg-purple-500 hover:bg-purple-400 text-white py-3 px-3 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-1 text-center">
+                <span class="text-xl">🎮</span>
+                <span>4. 3 Gim Seru</span>
+            </button>
+            <button onclick="switchTab('tab5')" id="btn-tab5" class="pixar-btn bg-sky-500 hover:bg-sky-400 text-white py-3 px-3 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-1 text-center">
+                <span class="text-xl">✍️</span>
+                <span>5. 5 Kuis Essay</span>
+            </button>
+            <button onclick="switchTab('tab6')" id="btn-tab6" class="pixar-btn bg-slate-700 hover:bg-slate-600 text-white py-3 px-3 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-1 text-center">
+                <span class="text-xl">👨‍🏫</span>
+                <span>6. Pengembang</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="w-full max-w-6xl mx-auto my-6 px-4 sm:px-6 flex-grow">
+
+        <!-- =========================================================
+             MENU 1: MENUMBUHKAN SIKAP PANTANG MENYERAH
+             ========================================================= -->
+        <section id="tab1" class="tab-content space-y-6">
+            <div class="pixar-card p-6 sm:p-8 bg-gradient-to-br from-rose-50 to-orange-50">
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <!-- 3D Illustration SVG Character -->
+                    <div class="w-40 h-40 sm:w-48 sm:h-48 shrink-0 bg-gradient-to-b from-rose-400 to-orange-400 rounded-full p-4 shadow-xl border-4 border-white flex items-center justify-center animate-float">
+                        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                            <!-- Mountain -->
+                            <polygon points="20,170 100,40 180,170" fill="#FDE68A" stroke="#F59E0B" stroke-width="6" stroke-linejoin="round"/>
+                            <polygon points="75,82 100,40 125,82 110,75 100,85 90,75" fill="#FFFFFF"/>
+                            <!-- Flag on top -->
+                            <line x1="100" y1="40" x2="100" y2="12" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+                            <polygon points="100,12 135,22 100,32" fill="#EF4444"/>
+                            <!-- Cute Climber Star -->
+                            <circle cx="100" cy="125" r="26" fill="#3B82F6" stroke="#FFFFFF" stroke-width="4"/>
+                            <circle cx="92" cy="120" r="3.5" fill="#FFFFFF"/>
+                            <circle cx="108" cy="120" r="3.5" fill="#FFFFFF"/>
+                            <path d="M 92 130 Q 100 138 108 130" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="space-y-3 text-center md:text-left">
+                        <span class="bg-rose-500 text-white text-xs font-bold px-3 py-1 rounded-full">Karakter Santri Tangguh</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-rose-600">Menumbuhkan Sikap Pantang Menyerah</h2>
+                        <p class="text-slate-700 leading-relaxed text-base sm:text-lg">
+                            Assalamu'alaikum Santri Hebat! Di pondok pesantren, kalian pasti bertemu hal baru: hafalan kitab, bahasa Arab, jadwal padat, dan rindu rumah. <strong>Sikap pantang menyerah</strong> artinya tidak berhenti melangkah meskipun jalan terasa menanjak!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Flip Cards: Ubah Pikiran Menyerah Jadi Semangat -->
+                <div class="mt-8">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span>💡</span> Klik Kartu di Bawah untuk Mengubah Pola Pikir Santri!
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Card 1 -->
+                        <div onclick="flipMindset(this, 1)" class="cursor-pointer pixar-card p-5 bg-white hover:bg-rose-50 border-2 border-rose-200 transition-all">
+                            <div class="mindset-front">
+                                <span class="text-3xl block mb-2">😫</span>
+                                <h4 class="font-bold text-rose-600 text-lg">"Hafalan ini susah banget..."</h4>
+                                <p class="text-xs text-slate-500 mt-2">Klik untuk ubah menjadi kalimat penyemangat!</p>
+                            </div>
+                            <div class="mindset-back hidden">
+                                <span class="text-3xl block mb-2">🚀</span>
+                                <h4 class="font-bold text-emerald-600 text-lg">"Aku butuh mengulang 5 kali lagi, pasti bisa!"</h4>
+                                <p class="text-xs text-slate-600 mt-1">Otak kita seperti otot, makin dilatih makin kuat!</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div onclick="flipMindset(this, 2)" class="cursor-pointer pixar-card p-5 bg-white hover:bg-rose-50 border-2 border-rose-200 transition-all">
+                            <div class="mindset-front">
+                                <span class="text-3xl block mb-2">😢</span>
+                                <h4 class="font-bold text-rose-600 text-lg">"Nilai ujianku kemarin jelek."</h4>
+                                <p class="text-xs text-slate-500 mt-2">Klik untuk ubah menjadi kalimat penyemangat!</p>
+                            </div>
+                            <div class="mindset-back hidden">
+                                <span class="text-3xl block mb-2">🌟</span>
+                                <h4 class="font-bold text-emerald-600 text-lg">"Kesalahan adalah guru terbaikku untuk belajar lebih giat!"</h4>
+                                <p class="text-xs text-slate-600 mt-1">Gagal sekali bukan berarti gagal selamanya.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div onclick="flipMindset(this, 3)" class="cursor-pointer pixar-card p-5 bg-white hover:bg-rose-50 border-2 border-rose-200 transition-all">
+                            <div class="mindset-front">
+                                <span class="text-3xl block mb-2">😴</span>
+                                <h4 class="font-bold text-rose-600 text-lg">"Temanku lebih pintar dariku."</h4>
+                                <p class="text-xs text-slate-500 mt-2">Klik untuk ubah menjadi kalimat penyemangat!</p>
+                            </div>
+                            <div class="mindset-back hidden">
+                                <span class="text-3xl block mb-2">🤝</span>
+                                <h4 class="font-bold text-emerald-600 text-lg">"Aku bisa belajar bareng dia dan menemukan caraku sendiri!"</h4>
+                                <p class="text-xs text-slate-600 mt-1">Setiap santri punya waktu mekar yang berbeda.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MENU 2: MEMBANGUN RASA PERCAYA DIRI
+             ========================================================= -->
+        <section id="tab2" class="tab-content hidden space-y-6">
+            <div class="pixar-card p-6 sm:p-8 bg-gradient-to-br from-amber-50 to-yellow-100">
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <div class="w-40 h-40 sm:w-48 sm:h-48 shrink-0 bg-gradient-to-b from-amber-400 to-yellow-500 rounded-full p-4 shadow-xl border-4 border-white flex items-center justify-center animate-float">
+                        <span class="text-7xl sm:text-8xl drop-shadow-md">🦁</span>
+                    </div>
+                    <div class="space-y-3 text-center md:text-left">
+                        <span class="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">Mental Juara Santri</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-amber-700">Membangun Rasa Percaya Diri</h2>
+                        <p class="text-slate-700 leading-relaxed text-base sm:text-lg">
+                            Percaya diri bukan berarti sombong, melainkan <strong>yakin akan pertolongan Allah SWT</strong> dan kemampuan diri sendiri setelah berusaha maksimal. Santri yang percaya diri berani maju ke depan kelas, berani bertanya saat belum paham, dan bangga menjadi penuntut ilmu!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Confidence Booster Generator -->
+                <div class="mt-8 pixar-card p-6 bg-white border-4 border-amber-300 text-center">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">✨ Cermin Afirmasi Santri Percaya Diri</h3>
+                    <p class="text-sm text-slate-600 mb-4">Tekan tombol di bawah sebelum maju setoran hafalan atau tampil pidato (Muhadharah)!</p>
+                    
+                    <div id="affirmation-box" class="bg-amber-100/80 rounded-2xl p-6 my-4 border-2 border-dashed border-amber-400 min-h-[100px] flex items-center justify-center">
+                        <p id="affirmation-text" class="font-pixar text-xl sm:text-2xl font-bold text-amber-800">
+                            "Bismillah! Saya siap berusaha, Allah bersama orang-orang yang bersungguh-sungguh!"
+                        </p>
+                    </div>
+
+                    <button onclick="generateAffirmation()" class="pixar-btn bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-6 py-3 text-base inline-flex items-center gap-2">
+                        <span>⚡</span> Munculkan Kalimat Penyemangat Baru!
+                    </button>
+                </div>
+
+                <!-- 4 Tips Percaya Diri -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                    <div class="pixar-card p-4 bg-white">
+                        <div class="text-2xl mb-2">🤲</div>
+                        <h4 class="font-bold text-slate-800">1. Awali dengan Doa</h4>
+                        <p class="text-xs text-slate-600 mt-1">Baca <em>"Robbisrohli shodri..."</em> agar hati tenang dan lisan lancar.</p>
+                    </div>
+                    <div class="pixar-card p-4 bg-white">
+                        <div class="text-2xl mb-2">📚</div>
+                        <h4 class="font-bold text-slate-800">2. Persiapan Matang</h4>
+                        <p class="text-xs text-slate-600 mt-1">Rasa gugup hilang saat kita sudah muroja'ah (mengulang) materi.</p>
+                    </div>
+                    <div class="pixar-card p-4 bg-white">
+                        <div class="text-2xl mb-2">😊</div>
+                        <h4 class="font-bold text-slate-800">3. Tegakkan Badan & Senyum</h4>
+                        <p class="text-xs text-slate-600 mt-1">Postur tubuh yang tegak mengirim sinyal berani ke otak kita.</p>
+                    </div>
+                    <div class="pixar-card p-4 bg-white">
+                        <div class="text-2xl mb-2">👏</div>
+                        <h4 class="font-bold text-slate-800">4. Apresiasi Diri</h4>
+                        <p class="text-xs text-slate-600 mt-1">Ucapkan Alhamdulillah atas setiap keberanianmu mencoba.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MENU 3: SESUAI DENGAN MATERI (MAHFUDZOT MAN JADDA WAJADA)
+             ========================================================= -->
+        <section id="tab3" class="tab-content hidden space-y-6">
+            <div class="pixar-card p-6 sm:p-8 bg-gradient-to-br from-emerald-50 to-teal-100">
+                <div class="text-center max-w-3xl mx-auto">
+                    <span class="bg-emerald-600 text-white text-xs font-bold px-4 py-1.5 rounded-full">Materi Inti Mahfudzot • Bab 1</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-emerald-800 mt-3">Kesungguhan dan Kesabaran</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Mari kita simak, lafalkan, dan pahami makna kata mutiara Arab (Mahfudzot) berikut!</p>
+                </div>
+
+                <!-- Main Mahfudzot Plaque (3D Pixar Style) -->
+                <div class="mt-6 pixar-card p-6 sm:p-10 bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-center border-4 border-amber-300 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-3 left-4 text-3xl opacity-30">✨</div>
+                    <div class="absolute bottom-3 right-4 text-3xl opacity-30">🕌</div>
+                    
+                    <p class="font-arabic text-4xl sm:text-6xl font-bold leading-loose tracking-wide drop-shadow-md my-2">
+                        مَنْ جَدَّ وَجَدَ
+                    </p>
+                    <p class="font-pixar text-xl sm:text-2xl font-bold text-amber-300 mt-2">
+                        "Man Jadda Wajada"
+                    </p>
+                    <div class="mt-4 inline-block bg-white/20 backdrop-blur-sm px-6 py-3 rounded-2xl border border-white/30">
+                        <p class="text-base sm:text-lg font-semibold">
+                            Artinya: <span class="text-amber-200 font-bold">"Barang siapa yang bersungguh-sungguh, maka ia akan mendapatkan (kesuksesan)."</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Supporting Mahfudzot about Patience (Kesabaran) -->
+                <div class="mt-6 pixar-card p-6 bg-white border-2 border-emerald-200 text-center">
+                    <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Mahfudzot Pendamping (Kesabaran)</span>
+                    <p class="font-arabic text-3xl sm:text-4xl font-bold text-slate-800 mt-3 mb-2">
+                        مَنْ صَبَرَ ظَفِرَ
+                    </p>
+                    <p class="font-pixar text-lg font-bold text-emerald-600">"Man Shabara Zhafira"</p>
+                    <p class="text-sm sm:text-base text-slate-600 mt-1">
+                        Artinya: <strong>"Barang siapa yang bersabar, maka ia akan beruntung."</strong>
+                    </p>
+                </div>
+
+                <!-- Bedah Kosakata (Mufradat) -->
+                <div class="mt-6">
+                    <h3 class="text-lg font-bold text-emerald-900 mb-3">🔍 Bedah Kata Per Kata (Mufradat):</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="pixar-card p-4 bg-white text-center">
+                            <p class="font-arabic text-3xl font-bold text-emerald-600">مَنْ</p>
+                            <p class="font-bold text-slate-800 mt-1">Man</p>
+                            <p class="text-xs text-slate-500">Barang siapa / Siapa saja</p>
+                        </div>
+                        <div class="pixar-card p-4 bg-white text-center">
+                            <p class="font-arabic text-3xl font-bold text-emerald-600">جَدَّ</p>
+                            <p class="font-bold text-slate-800 mt-1">Jadda</p>
+                            <p class="text-xs text-slate-500">Bersungguh-sungguh / Bekerja keras</p>
+                        </div>
+                        <div class="pixar-card p-4 bg-white text-center">
+                            <p class="font-arabic text-3xl font-bold text-emerald-600">وَجَدَ</p>
+                            <p class="font-bold text-slate-800 mt-1">Wajada</p>
+                            <p class="text-xs text-slate-500">Mendapatkan / Menemukan hasil</p>
+                        </div>
+                        <div class="pixar-card p-4 bg-white text-center">
+                            <p class="font-arabic text-3xl font-bold text-emerald-600">صَبَرَ - ظَفِرَ</p>
+                            <p class="font-bold text-slate-800 mt-1">Shabara - Zhafira</p>
+                            <p class="text-xs text-slate-500">Bersabar - Beruntung/Menang</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kandungan & Hikmah Materi -->
+                <div class="mt-6 pixar-card p-6 bg-emerald-900 text-white">
+                    <h3 class="text-xl font-bold text-amber-300 mb-3">🌟 Hikmah & Penerapan di Pesantren:</h3>
+                    <ul class="space-y-2 text-sm sm:text-base text-emerald-50">
+                        <li class="flex items-start gap-2">
+                            <span>✅</span>
+                            <span><strong>Kesungguhan (Al-Jidd):</strong> Belajar dengan fokus di kelas, mencatat pelajaran dari Ustadz/Ustadzah, dan tidak menunda-nunda tugas.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span>✅</span>
+                            <span><strong>Kesabaran (Ash-Shabr):</strong> Sabar dalam menaati peraturan pondok, sabar antre, dan sabar mengulang hafalan hingga mutqin (lancar).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span>✅</span>
+                            <span><strong>Kunci Sukses Santri:</strong> Kesungguhan tanpa kesabaran mudah putus asa; kesabaran tanpa kesungguhan tidak akan maju. Keduanya harus bersatu!</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MENU 4: GIM (3 GIM INTERAKTIF SERU)
+             ========================================================= -->
+        <section id="tab4" class="tab-content hidden space-y-6">
+            <div class="pixar-card p-6 sm:p-8 bg-gradient-to-br from-purple-50 to-indigo-100">
+                <div class="text-center mb-6">
+                    <span class="bg-purple-600 text-white text-xs font-bold px-4 py-1.5 rounded-full">Zona Bermain & Belajar</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-purple-800 mt-2">3 Gim Seru Mahfudzot</h2>
+                    <p class="text-slate-600 text-sm">Kumpulkan poin bintang sebanyak-banyaknya dari ketiga permainan ini!</p>
+                </div>
+
+                <!-- Game Selector Sub-Tabs -->
+                <div class="flex flex-wrap justify-center gap-3 mb-6">
+                    <button onclick="selectGame(1)" id="gbtn-1" class="pixar-btn bg-purple-600 text-white px-5 py-2.5 text-sm font-bold">
+                        🧩 Gim 1: Susun Kata Arab
+                    </button>
+                    <button onclick="selectGame(2)" id="gbtn-2" class="pixar-btn bg-white text-purple-700 px-5 py-2.5 text-sm font-bold">
+                        🧗 Gim 2: Panjat Puncak Kesungguhan
+                    </button>
+                    <button onclick="selectGame(3)" id="gbtn-3" class="pixar-btn bg-white text-purple-700 px-5 py-2.5 text-sm font-bold">
+                        ⚡ Gim 3: Tangkap Sikap Terpuji
+                    </button>
+                </div>
+
+                <!-- GIM 1: SUSUN KATA MAHFUDZOT -->
+                <div id="game-1" class="game-panel pixar-card p-6 bg-white border-4 border-purple-200">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-purple-700">🧩 Gim 1: Susun Potongan Mahfudzot</h3>
+                        <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full" id="g1-level">Soal 1 / 3</span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4" id="g1-prompt">Susunlah kata-kata di bawah ini sehingga menjadi kalimat Mahfudzot yang benar (Klik kata berurutan dari kanan ke kiri):</p>
+                    
+                    <!-- Drop / Answer Zone -->
+                    <div id="g1-answer-zone" class="min-h-[80px] bg-purple-50 rounded-2xl border-2 border-dashed border-purple-400 p-4 flex flex-wrap flex-row-reverse justify-center items-center gap-3 mb-4">
+                        <span class="text-slate-400 text-sm italic" id="g1-placeholder">Klik kartu kata di bawah untuk menyusun...</span>
+                    </div>
+
+                    <!-- Word Bank -->
+                    <div id="g1-word-bank" class="flex flex-wrap justify-center gap-3 my-4">
+                        <!-- Generated via JS -->
+                    </div>
+
+                    <div class="flex justify-center gap-3 mt-4">
+                        <button onclick="resetGame1()" class="pixar-btn bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2 text-sm font-bold">
+                            🔄 Ulangi Susunan
+                        </button>
+                        <button onclick="checkGame1()" class="pixar-btn bg-emerald-500 hover:bg-emerald-400 text-white px-6 py-2 text-sm font-bold">
+                            ✅ Cek Jawaban
+                        </button>
+                    </div>
+                </div>
+
+                <!-- GIM 2: PANJAT PUNCAK KESUNGGUHAN (QUIZ CLIMBER) -->
+                <div id="game-2" class="game-panel hidden pixar-card p-6 bg-white border-4 border-indigo-200">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-indigo-700">🧗 Gim 2: Panjat Puncak Kesungguhan</h3>
+                        <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full">Ketinggian: <span id="g2-height">0</span>m / 100m</span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4">Jawab studi kasus santri dengan sikap sabar dan bersungguh-sungguh untuk mencapai puncak gunung!</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                        <!-- Visual Mountain Progress -->
+                        <div class="bg-gradient-to-b from-sky-200 to-emerald-100 rounded-2xl p-4 h-64 relative flex flex-col justify-between items-center border-2 border-sky-300 overflow-hidden">
+                            <div class="text-2xl z-10">🚩 Puncak Sukses</div>
+                            <!-- Climber Avatar -->
+                            <div id="g2-climber" class="text-4xl transition-all duration-500 z-10" style="transform: translateY(0px);">
+                                🧗‍♂️
+                            </div>
+                            <div class="w-full h-6 bg-emerald-600 rounded-b-xl text-center text-white text-xs leading-6">Basecamp Pesantren</div>
+                        </div>
+
+                        <!-- Question Box -->
+                        <div class="md:col-span-2 space-y-4">
+                            <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200">
+                                <p class="font-bold text-indigo-900 text-base sm:text-lg" id="g2-question">Memuat tantangan...</p>
+                            </div>
+                            <div id="g2-options" class="space-y-2.5">
+                                <!-- Options generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GIM 3: TANGKAP SIKAP TERPUJI (ARCADE CATCHER) -->
+                <div id="game-3" class="game-panel hidden pixar-card p-6 bg-white border-4 border-pink-200">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <div>
+                            <h3 class="text-xl font-bold text-pink-600">⚡ Gim 3: Tangkap Sikap Terpuji!</h3>
+                            <p class="text-xs text-slate-600">Geser keranjang (Sentuh/Mouse/Panah) untuk menangkap <strong>Sabar & Tekun</strong>, hindari <strong>Malas & Putus Asa</strong>!</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="bg-pink-100 text-pink-800 font-bold px-3 py-1 rounded-xl text-sm">Skor: <span id="g3-score">0</span></span>
+                            <button onclick="startGame3()" id="g3-start-btn" class="pixar-btn bg-pink-500 hover:bg-pink-400 text-white px-4 py-2 text-sm font-bold">
+                                ▶️ Mulai Gim
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Canvas Wrapper -->
+                    <div class="w-full h-72 sm:h-80 bg-gradient-to-b from-sky-100 to-amber-50 rounded-2xl border-4 border-pink-300 relative overflow-hidden touch-none">
+                        <canvas id="game3-canvas" class="w-full h-full block"></canvas>
+                        <div id="g3-overlay" class="absolute inset-0 bg-slate-900/40 backdrop-blur-xs flex flex-col items-center justify-center text-white p-4 text-center">
+                            <span class="text-4xl mb-2">🧺</span>
+                            <h4 class="font-pixar text-xl font-bold">Siap Menangkap Hikmah?</h4>
+                            <p class="text-xs sm:text-sm opacity-90 max-w-md mt-1">Tangkap item hijau/emas (+10 poin) dan hindari item merah (-5 poin). Waktu: 30 detik!</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Touch Buttons -->
+                    <div class="flex justify-center gap-6 mt-3 sm:hidden">
+                        <button ontouchstart="moveBasket(-35)" onclick="moveBasket(-35)" class="pixar-btn bg-slate-200 px-6 py-3 font-bold text-lg">⬅️ Kiri</button>
+                        <button ontouchstart="moveBasket(35)" onclick="moveBasket(35)" class="pixar-btn bg-slate-200 px-6 py-3 font-bold text-lg">Kanan ➡️</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MENU 5: KUIS (5 ESSAY DENGAN JAWABANNYA)
+             ========================================================= -->
+        <section id="tab5" class="tab-content hidden space-y-6">
+            <div class="pixar-card p-6 sm:p-8 bg-gradient-to-br from-sky-50 to-blue-100">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <div>
+                        <span class="bg-sky-600 text-white text-xs font-bold px-3 py-1 rounded-full">Evaluasi Pemahaman Santri</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-sky-900 mt-2">5 Kuis Essay & Pembahasan</h2>
+                        <p class="text-slate-600 text-sm">Tuliskan jawabanmu terlebih dahulu pada kolom yang tersedia, lalu buka kunci pembahasannya untuk mencocokkan!</p>
+                    </div>
+                    <button onclick="revealAllEssays()" class="pixar-btn bg-sky-500 hover:bg-sky-400 text-white px-4 py-2.5 text-xs sm:text-sm font-bold shrink-0">
+                        👁️ Buka Semua Kunci Jawaban
+                    </button>
+                </div>
+
+                <!-- Container for 5 Essay Questions -->
+                <div id="essay-container" class="space-y-5">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MENU 6: PENGEMBANG
+             ========================================================= -->
+        <section id="tab6" class="tab-content hidden space-y-6">
+            <div class="pixar-card p-6 sm:p-10 bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-900 text-white border-4 border-amber-400">
+                <div class="max-w-3xl mx-auto flex flex-col md:flex-row items-center gap-8">
+                    <!-- 3D Avatar Frame -->
+                    <div class="relative shrink-0">
+                        <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl bg-gradient-to-tr from-amber-400 via-yellow-300 to-emerald-400 p-1.5 shadow-2xl animate-float">
+                            <div class="w-full h-full bg-slate-800 rounded-2xl flex flex-col items-center justify-center p-4 text-center">
+                                <span class="text-7xl mb-2">👨‍🏫</span>
+                                <span class="bg-amber-400 text-slate-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Guru Mahfudzot</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Developer Details -->
+                    <div class="text-center md:text-left space-y-4">
+                        <div class="inline-flex items-center gap-2 bg-white/10 px-4 py-1.5 rounded-full border border-white/20 text-amber-300 text-xs font-bold">
+                            <span>🕌</span> Profil Pengembang Media Pembelajaran
+                        </div>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                            Joe Syahida
+                        </h2>
+                        <p class="text-lg sm:text-xl text-amber-300 font-pixar font-semibold">
+                            Pondok Pesantren Daar el-Qolam 3 Kampus Dza 'Izza
+                        </p>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Media Pembelajaran Interaktif (MPI) ini dirancang khusus untuk mendampingi santri kelas 1 SMP agar semakin mencintai pelajaran <strong>Mahfudzot</strong>, memahami nilai luhur <em>Man Jadda Wajada</em>, serta menumbuhkan mental pantang menyerah dan percaya diri di lingkungan pesantren.
+                        </p>
+
+                        <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-3">
+                            <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-4 py-2 rounded-xl text-xs font-bold">
+                                📚 Mapel: Mahfudzot Kelas 1 SMP
+                            </span>
+                            <span class="bg-sky-500/20 border border-sky-400/40 text-sky-300 px-4 py-2 rounded-xl text-xs font-bold">
+                                🎨 Desain: 3D Pixar Edu-Web
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-6 text-center">
+        <div class="pixar-card py-3 px-5 bg-white/80 text-xs sm:text-sm text-slate-600 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p class="font-semibold">✨ <em>"Man Jadda Wajada — Siapa bersungguh-sungguh pasti berhasil!"</em></p>
+            <p>© 2026 <strong>Joe Syahida</strong> • Pondok Pesantren Daar el-Qolam 3 Kampus Dza 'Izza</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // 1. AUDIO ENGINE (TONE.JS - NO EXTERNAL URLS)
+        // ==========================================
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "16n");
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "8n");
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease(["E3", "Bb2"], "8n");
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "4n");
+                }
+            } catch (e) {
+                // Ignore audio errors before user interaction
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = soundEnabled ? 'fas fa-volume-up text-lg' : 'fas fa-volume-mute text-lg';
+            showToast(soundEnabled ? "Suara Aktif" : "Suara Dimatikan", soundEnabled ? "Efek suara ceria dinyalakan." : "Mode hening diaktifkan.", soundEnabled ? "🔊" : "🔇");
+        }
+
+        // ==========================================
+        // 2. SCORE & TOAST NOTIFICATION SYSTEM
+        // ==========================================
+        let totalStars = 0;
+
+        function addStars(points, reason) {
+            totalStars += points;
+            document.getElementById('star-score').innerText = totalStars;
+            playSound('success');
+            showToast(`+${points} Poin Santri!`, reason, "⭐");
+        }
+
+        let toastTimeout;
+        function showToast(title, msg, icon = "🌟") {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').innerText = icon;
+
+            box.classList.remove('translate-x-full', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-x-full', 'opacity-0');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 3. TAB NAVIGATION LOGIC
+        // ==========================================
+        function switchTab(tabId) {
+            playSound('click');
+            // Hide all sections
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            // Reset button active states
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-amber-300', 'scale-105');
+            });
+
+            // Show selected tab
+            const activeSection = document.getElementById(tabId);
+            if (activeSection) {
+                activeSection.classList.remove('hidden');
+            }
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('ring-4', 'ring-amber-300', 'scale-105');
+            }
+
+            // Resize Game 3 canvas if tab 4 is opened
+            if (tabId === 'tab4') {
+                resizeGame3Canvas();
+            }
+        }
+
+        // ==========================================
+        // 4. MENU 1 & MENU 2 INTERACTIVE FEATURES
+        // ==========================================
+        const flippedCards = new Set();
+        function flipMindset(cardEl, id) {
+            playSound('click');
+            const front = cardEl.querySelector('.mindset-front');
+            const back = cardEl.querySelector('.mindset-back');
+            front.classList.toggle('hidden');
+            back.classList.toggle('hidden');
+
+            if (!flippedCards.has(id)) {
+                flippedCards.add(id);
+                addStars(5, "Berhasil mengubah pikiran negatif menjadi semangat!");
+            }
+        }
+
+        const affirmations = [
+            "\"Bismillah! Saya siap berusaha, Allah bersama orang-orang yang bersungguh-sungguh!\"",
+            "\"Man Jadda Wajada! Hafalan ini mudah jika aku mengulangnya dengan sabar!\"",
+            "\"Saya bangga menjadi santri! Kesalahan hari ini adalah tangga menuju kesuksesan!\"",
+            "\"Allah tidak melihat hasil semata, tapi melihat seberapa keras ikhtiarku hari ini!\"",
+            "\"Tenang, tarik napas, baca Bismillah. Aku pasti bisa menyelesaikan tantangan ini!\""
+        ];
+        let affIndex = 0;
+        function generateAffirmation() {
+            playSound('success');
+            affIndex = (affIndex + 1) % affirmations.length;
+            const textEl = document.getElementById('affirmation-text');
+            textEl.style.opacity = 0;
+            setTimeout(() => {
+                textEl.innerText = affirmations[affIndex];
+                textEl.style.opacity = 1;
+            }, 150);
+        }
+
+        // ==========================================
+        // 5. GIM 1: SUSUN KATA MAHFUDZOT
+        // ==========================================
+        const g1Levels = [
+            {
+                prompt: "Soal 1: Susunlah Mahfudzot tentang kesungguhan (Man Jadda Wajada):",
+                correct: ["مَنْ", "جَدَّ", "وَجَدَ"],
+                words: ["وَجَدَ", "مَنْ", "جَدَّ"]
+            },
+            {
+                prompt: "Soal 2: Susunlah Mahfudzot tentang kesabaran (Man Shabara Zhafira):",
+                correct: ["مَنْ", "صَبَرَ", "ظَفِرَ"],
+                words: ["ظَفِرَ", "صَبَرَ", "مَنْ"]
+            },
+            {
+                prompt: "Soal 3: Susunlah Mahfudzot tentang berjalan di atas jalan-Nya (Man Saara 'Alad Darbi Washala):",
+                correct: ["مَنْ", "سَارَ", "عَلَى الدَّرْبِ", "وَصَلَ"],
+                words: ["وَصَلَ", "مَنْ", "عَلَى الدَّرْبِ", "سَارَ"]
+            }
+        ];
+        let g1Current = 0;
+        let g1Selected = [];
+
+        function loadGame1() {
+            const level = g1Levels[g1Current];
+            document.getElementById('g1-level').innerText = `Soal ${g1Current + 1} / ${g1Levels.length}`;
+            document.getElementById('g1-prompt').innerText = level.prompt;
+            g1Selected = [];
+            renderGame1();
+        }
+
+        function renderGame1() {
+            const answerZone = document.getElementById('g1-answer-zone');
+            const wordBank = document.getElementById('g1-word-bank');
+            const level = g1Levels[g1Current];
+
+            // Render Answer Zone
+            answerZone.innerHTML = '';
+            if (g1Selected.length === 0) {
+                answerZone.innerHTML = '<span class="text-slate-400 text-sm italic">Klik kartu kata di bawah untuk menyusun (dari kanan ke kiri)...</span>';
+            } else {
+                g1Selected.forEach((word, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'pixar-btn bg-purple-600 text-white font-arabic text-2xl sm:text-3xl px-5 py-2.5';
+                    btn.innerText = word;
+                    btn.onclick = () => {
+                        playSound('click');
+                        g1Selected.splice(idx, 1);
+                        renderGame1();
+                    };
+                    answerZone.appendChild(btn);
+                });
+            }
+
+            // Render Word Bank
+            wordBank.innerHTML = '';
+            level.words.forEach((word) => {
+                const isUsed = g1Selected.includes(word);
+                const btn = document.createElement('button');
+                btn.className = `pixar-btn font-arabic text-2xl sm:text-3xl px-5 py-2.5 ${isUsed ? 'bg-slate-200 text-slate-400 opacity-50 cursor-not-allowed' : 'bg-amber-300 hover:bg-amber-200 text-slate-900'}`;
+                btn.innerText = word;
+                btn.disabled = isUsed;
+                btn.onclick = () => {
+                    playSound('click');
+                    g1Selected.push(word);
+                    renderGame1();
+                };
+                wordBank.appendChild(btn);
+            });
+        }
+
+        function resetGame1() {
+            playSound('click');
+            g1Selected = [];
+            renderGame1();
+        }
+
+        function checkGame1() {
+            const level = g1Levels[g1Current];
+            if (JSON.stringify(g1Selected) === JSON.stringify(level.correct)) {
+                addStars(15, "Susunan Mahfudzot tepat sekali!");
+                if (g1Current < g1Levels.length - 1) {
+                    g1Current++;
+                    setTimeout(loadGame1, 800);
+                } else {
+                    showToast("Tamat Gim 1!", "MasyaAllah, kamu menguasai semua susunan Mahfudzot!", "🏆");
+                    g1Current = 0;
+                    setTimeout(loadGame1, 1500);
+                }
+            } else {
+                playSound('error');
+                showToast("Belum Tepat", "Coba perhatikan urutan bacaan Arab dari kanan ke kiri ya!", "🤔");
+            }
+        }
+
+        // ==========================================
+        // 6. GIM 2: PANJAT PUNCAK KESUNGGUHAN
+        // ==========================================
+        const g2Questions = [
+            {
+                q: "1. Besok ada ujian setoran Mahfudzot, tapi malam ini kamu merasa sedikit mengantuk. Sikap santri Man Jadda Wajada adalah...",
+                options: [
+                    { text: "Langsung tidur dan pasrah saja besok", correct: false },
+                    { text: "Cuci muka, berdoa, lalu mengulang hafalan 15 menit sebelum tidur", correct: true },
+                    { text: "Menyontek catatan teman saat dipanggil Ustadz", correct: false }
+                ]
+            },
+            {
+                q: "2. Saat belajar Bahasa Arab, kamu mendapat nilai 60. Bagaimana penerapan sikap Man Shabara Zhafira?",
+                options: [
+                    { text: "Sabar mengevaluasi kesalahan dan bertanya kepada guru/teman yang paham", correct: true },
+                    { text: "Marah dan merobek kertas ulangan", correct: false },
+                    { text: "Berhenti belajar Bahasa Arab karena merasa tidak berbakat", correct: false }
+                ]
+            },
+            {
+                q: "3. Kamu ditunjuk menjadi pembawa acara (MC) pada kegiatan Muhadharah malam Jumat, padahal kamu gugup. Apa yang kamu lakukan?",
+                options: [
+                    { text: "Pura-pura sakit agar digantikan teman", correct: false },
+                    { text: "Berlatih membaca teks dengan suara lantang di depan cermin/teman dan berdoa", correct: true },
+                    { text: "Maju ke panggung tanpa persiapan sama sekali", correct: false }
+                ]
+            },
+            {
+                q: "4. Antrean mandi pagi di asrama cukup panjang, sementara bel masuk kelas 20 menit lagi. Sikap santri penyabar adalah...",
+                options: [
+                    { text: "Menyerobot antrean adik kelas", correct: false },
+                    { text: "Tetap sabar mengantre sambil melakukan muroja'ah hafalan di hati", correct: true },
+                    { text: "Mengeluh dan marah-marah sepanjang pagi", correct: false }
+                ]
+            }
+        ];
+        let g2Step = 0;
+
+        function loadGame2() {
+            const height = g2Step * 25;
+            document.getElementById('g2-height').innerText = height;
+            // Move climber up (max -150px)
+            const translateY = -(g2Step * 36);
+            document.getElementById('g2-climber').style.transform = `translateY(${translateY}px)`;
+
+            if (g2Step >= g2Questions.length) {
+                document.getElementById('g2-question').innerText = "🎉 MasyaAllah! Kamu telah mencapai Puncak Kesungguhan 100m!";
+                document.getElementById('g2-options').innerHTML = `
+                    <button onclick="g2Step=0; loadGame2();" class="pixar-btn bg-indigo-600 text-white px-5 py-3 font-bold text-sm">
+                        🔄 Daki Gunung Lagi
+                    </button>
+                `;
+                return;
+            }
+
+            const current = g2Questions[g2Step];
+            document.getElementById('g2-question').innerText = current.q;
+            const optBox = document.getElementById('g2-options');
+            optBox.innerHTML = '';
+
+            current.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left pixar-btn bg-white hover:bg-indigo-50 text-slate-800 p-3.5 text-sm font-semibold border-2 border-indigo-200';
+                btn.innerText = opt.text;
+                btn.onclick = () => {
+                    if (opt.correct) {
+                        g2Step++;
+                        addStars(15, "Langkah tepat! Kamu naik 25 meter!");
+                        loadGame2();
+                    } else {
+                        playSound('error');
+                        showToast("Terpeleset!", "Jawaban kurang tepat, ayo pilih sikap yang mencerminkan kesungguhan!", "⚠️");
+                    }
+                };
+                optBox.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // 7. GIM 3: TANGKAP SIKAP TERPUJI (HTML5 CANVAS)
+        // ==========================================
+        const canvas3 = document.getElementById('game3-canvas');
+        const ctx3 = canvas3.getContext('2d');
+        let g3Running = false;
+        let g3Score = 0;
+        let g3BasketX = 150;
+        let g3Items = [];
+        let g3Timer = null;
+        let g3AnimFrame = null;
+
+        const g3GoodWords = ["Tekun", "Sabar", "Doa", "Jujur", "Fokus", "Ikhtiar"];
+        const g3BadWords = ["Malas", "Nyerah", "Nyontek", "Mengeluh"];
+
+        function resizeGame3Canvas() {
+            if (!canvas3) return;
+            const rect = canvas3.parentElement.getBoundingClientRect();
+            canvas3.width = rect.width || 600;
+            canvas3.height = rect.height || 300;
+            g3BasketX = canvas3.width / 2 - 45;
+        }
+
+        function moveBasket(dx) {
+            if (!g3Running) return;
+            g3BasketX = Math.max(0, Math.min(canvas3.width - 90, g3BasketX + dx));
+        }
+
+        // Mouse & Touch control for Game 3
+        canvas3.addEventListener('mousemove', (e) => {
+            if (!g3Running) return;
+            const rect = canvas3.getBoundingClientRect();
+            g3BasketX = Math.max(0, Math.min(canvas3.width - 90, e.clientX - rect.left - 45));
+        });
+
+        canvas3.addEventListener('touchmove', (e) => {
+            if (!g3Running) return;
+            e.preventDefault();
+            const rect = canvas3.getBoundingClientRect();
+            const touch = e.touches[0];
+            g3BasketX = Math.max(0, Math.min(canvas3.width - 90, touch.clientX - rect.left - 45));
+        }, { passive: false });
+
+        function startGame3() {
+            playSound('click');
+            resizeGame3Canvas();
+            g3Running = true;
+            g3Score = 0;
+            g3Items = [];
+            document.getElementById('g3-score').innerText = g3Score;
+            document.getElementById('g3-overlay').classList.add('hidden');
+            document.getElementById('g3-start-btn').disabled = true;
+
+            let timeLeft = 30;
+            clearInterval(g3Timer);
+            g3Timer = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    endGame3();
+                }
+            }, 1000);
+
+            cancelAnimationFrame(g3AnimFrame);
+            loopGame3();
+        }
+
+        function endGame3() {
+            g3Running = false;
+            clearInterval(g3Timer);
+            cancelAnimationFrame(g3AnimFrame);
+            document.getElementById('g3-overlay').classList.remove('hidden');
+            document.getElementById('g3-start-btn').disabled = false;
+            if (g3Score > 0) {
+                addStars(Math.min(30, Math.floor(g3Score / 2)), `Selesai Gim 3 dengan skor ${g3Score}!`);
+            } else {
+                showToast("Waktu Habis!", "Ayo coba tangkap lebih banyak sikap terpuji lagi!", "⏱️");
+            }
+        }
+
+        function loopGame3() {
+            if (!g3Running) return;
+            ctx3.clearRect(0, 0, canvas3.width, canvas3.height);
+
+            // Spawn items randomly
+            if (Math.random() < 0.035) {
+                const isGood = Math.random() > 0.35;
+                const label = isGood 
+                    ? g3GoodWords[Math.floor(Math.random() * g3GoodWords.length)]
+                    : g3BadWords[Math.floor(Math.random() * g3BadWords.length)];
+                g3Items.push({
+                    x: Math.random() * (canvas3.width - 80) + 10,
+                    y: -30,
+                    speed: 2.2 + Math.random() * 2,
+                    isGood: isGood,
+                    label: label
+                });
+            }
+
+            // Draw Basket (3D Pixar Style Pill)
+            const basketY = canvas3.height - 45;
+            ctx3.fillStyle = '#F59E0B';
+            ctx3.beginPath();
+            ctx3.roundRect(g3BasketX, basketY, 90, 32, 14);
+            ctx3.fill();
+            ctx3.lineWidth = 3;
+            ctx3.strokeStyle = '#FFFFFF';
+            ctx3.stroke();
+            ctx3.fillStyle = '#1E293B';
+            ctx3.font = 'bold 13px Fredoka, sans-serif';
+            ctx3.textAlign = 'center';
+            ctx3.fillText('SANTRI', g3BasketX + 45, basketY + 21);
+
+            // Update & Draw Falling Items
+            for (let i = g3Items.length - 1; i >= 0; i--) {
+                const item = g3Items[i];
+                item.y += item.speed;
+
+                // Draw Pill
+                ctx3.fillStyle = item.isGood ? '#10B981' : '#EF4444';
+                ctx3.beginPath();
+                ctx3.roundRect(item.x, item.y, 76, 30, 12);
+                ctx3.fill();
+                ctx3.strokeStyle = '#FFFFFF';
+                ctx3.lineWidth = 2;
+                ctx3.stroke();
+
+                ctx3.fillStyle = '#FFFFFF';
+                ctx3.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+                ctx3.fillText(item.label, item.x + 38, item.y + 19);
+
+                // Collision Detection
+                if (
+                    item.y + 30 >= basketY &&
+                    item.y <= basketY + 32 &&
+                    item.x + 76 >= g3BasketX &&
+                    item.x <= g3BasketX + 90
+                ) {
+                    if (item.isGood) {
+                        g3Score += 10;
+                        playSound('click');
+                    } else {
+                        g3Score = Math.max(0, g3Score - 5);
+                        playSound('error');
+                    }
+                    document.getElementById('g3-score').innerText = g3Score;
+                    g3Items.splice(i, 1);
+                    continue;
+                }
+
+                // Remove if off-screen
+                if (item.y > canvas3.height) {
+                    g3Items.splice(i, 1);
+                }
+            }
+
+            g3AnimFrame = requestAnimationFrame(loopGame3);
+        }
+
+        function selectGame(num) {
+            playSound('click');
+            document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('game-' + num).classList.remove('hidden');
+
+            [1, 2, 3].forEach(i => {
+                const btn = document.getElementById('gbtn-' + i);
+                if (i === num) {
+                    btn.classList.remove('bg-white', 'text-purple-700');
+                    btn.classList.add('bg-purple-600', 'text-white');
+                } else {
+                    btn.classList.add('bg-white', 'text-purple-700');
+                    btn.classList.remove('bg-purple-600', 'text-white');
+                }
+            });
+
+            if (num === 3) resizeGame3Canvas();
+        }
+
+        // ==========================================
+        // 8. MENU 5: 5 KUIS ESSAY DENGAN JAWABANNYA
+        // ==========================================
+        const essayData = [
+            {
+                no: 1,
+                question: "Tuliskan bunyi Mahfudzot tentang kesungguhan beserta arti lengkapnya dalam bahasa Indonesia!",
+                answer: "Bunyinya adalah: مَنْ جَدَّ وَجَدَ (Man Jadda Wajada). Artinya: 'Barang siapa yang bersungguh-sungguh, maka ia akan mendapatkan (kesuksesan).'"
+            },
+            {
+                no: 2,
+                question: "Mengapa sikap kesungguhan (Man Jadda Wajada) harus selalu dibarengi dengan sikap kesabaran (Man Shabara Zhafira) dalam menuntut ilmu di pondok pesantren?",
+                answer: "Karena menuntut ilmu membutuhkan proses yang panjang dan penuh tantangan. Kesungguhan mendorong kita untuk giat berusaha, sedangkan kesabaran menjaga kita agar tidak mudah menyerah atau mengeluh saat menghadapi kesulitan dalam belajar maupun beradaptasi di pesantren."
+            },
+            {
+                no: 3,
+                question: "Berikan 2 contoh nyata penerapan Mahfudzot 'Man Jadda Wajada' dalam kegiatan belajar sehari-hari di kelas maupun di asrama!",
+                answer: "1) Mencatat penjelasan Ustadz/Ustadzah dengan rapi dan mengulang pelajaran (muroja'ah) pada malam hari. 2) Bersungguh-sungguh melatih pelafalan kosakata Bahasa Arab/Inggris setiap hari agar lancar berbicara."
+            },
+            {
+                no: 4,
+                question: "Bagaimana hubungan antara persiapan belajar yang sungguh-sungguh dengan tumbuhnya rasa percaya diri seorang santri saat maju ke depan kelas?",
+                answer: "Ketika santri mempersiapkan materi atau hafalannya dengan sungguh-sungguh, ia menguasai bahan yang akan disampaikan. Penguasaan materi inilah yang menghilangkan rasa takut salah dan menumbuhkan rasa percaya diri serta ketenangan saat tampil."
+            },
+            {
+                no: 5,
+                question: "Jika kamu menemukan teman sekamar yang sedang bersedih dan ingin menyerah karena sulit menghafal pelajaran, nasihat apa yang akan kamu sampaikan berdasarkan materi Mahfudzot hari ini?",
+                answer: "Saya akan menyemangatinya dengan mengingatkan bahwa kesulitan itu wajar di awal belajar, mengajaknya belajar/muroja'ah bersama sedikit demi sedikit, serta mengingatkannya pada pepatah 'Man Jadda Wajada' dan 'Man Shabara Zhafira' bahwa Allah pasti menolong hamba-Nya yang sabar dan bersungguh-sungguh."
+            }
+        ];
+
+        function renderEssays() {
+            const container = document.getElementById('essay-container');
+            container.innerHTML = '';
+
+            essayData.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = 'pixar-card p-5 sm:p-6 bg-white border-2 border-sky-200';
+                card.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-sky-500 text-white font-pixar font-bold flex items-center justify-center shrink-0 mt-0.5">${item.no}</span>
+                        <div class="w-full space-y-3">
+                            <h3 class="font-bold text-slate-800 text-base sm:text-lg">${item.question}</h3>
+                            <textarea rows="2" placeholder="Ketik jawabanmu di sini sebelum melihat kunci pembahasan..." class="w-full rounded-2xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none p-3 text-sm text-slate-700 bg-slate-50"></textarea>
+                            
+                            <div class="flex justify-between items-center">
+                                <button onclick="toggleEssayAnswer(${item.no})" class="pixar-btn bg-amber-400 hover:bg-amber-300 text-slate-900 px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5">
+                                    <span>🔑</span> Lihat Kunci Jawaban & Pembahasan
+                                </button>
+                            </div>
+
+                            <div id="essay-ans-${item.no}" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-sm text-emerald-900">
+                                <p class="font-bold text-emerald-700 mb-1">✅ Kunci Jawaban Ustadz:</p>
+                                <p class="leading-relaxed">${item.answer}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        const revealedEssays = new Set();
+        function toggleEssayAnswer(no) {
+            playSound('click');
+            const ansBox = document.getElementById(`essay-ans-${no}`);
+            ansBox.classList.toggle('hidden');
+            if (!revealedEssays.has(no)) {
+                revealedEssays.add(no);
+                addStars(10, `Mempelajari pembahasan soal essay nomor ${no}!`);
+            }
+        }
+
+        function revealAllEssays() {
+            playSound('success');
+            essayData.forEach(item => {
+                document.getElementById(`essay-ans-${item.no}`).classList.remove('hidden');
+            });
+            showToast("Semua Kunci Terbuka", "Silakan cocokkan hasil tulisanmu dengan pembahasan Ustadz!", "📖");
+        }
+
+        // ==========================================
+        // 9. THREE.JS 3D PIXAR FLOATING SHAPES BACKGROUND
+        // ==========================================
+        function initThreeBackground() {
+            const container = document.getElementById('three-bg');
+            if (!container || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 18;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Soft Pixar Studio Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(10, 15, 10);
+            scene.add(dirLight);
+
+            // Create cute 3D clay-like geometric toys (Torus, Icosahedron, Sphere)
+            const shapes = [];
+            const colors = [0x60A5FA, 0xFBBF24, 0x34D399, 0xF472B6, 0xA78BFA];
+            const geometries = [
+                new THREE.TorusGeometry(1.1, 0.42, 16, 32),
+                new THREE.IcosahedronGeometry(1.2, 1),
+                new THREE.OctahedronGeometry(1.2, 0),
+                new THREE.SphereGeometry(0.95, 24, 24)
+            ];
+
+            for (let i = 0; i < 12; i++) {
+                const geom = geometries[i % geometries.length];
+                const mat = new THREE.MeshStandardMaterial({
+                    color: colors[i % colors.length],
+                    roughness: 0.35,
+                    metalness: 0.05
+                });
+                const mesh = new THREE.Mesh(geom, mat);
+                mesh.position.set(
+                    (Math.random() - 0.5) * 32,
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 10 - 5
+                );
+                mesh.userData = {
+                    rotSpeedX: (Math.random() - 0.5) * 0.015,
+                    rotSpeedY: (Math.random() - 0.5) * 0.015,
+                    floatOffset: Math.random() * Math.PI * 2
+                };
+                scene.add(mesh);
+                shapes.push(mesh);
+            }
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                resizeGame3Canvas();
+            });
+
+            let clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const elapsed = clock.getElapsedTime();
+                shapes.forEach(s => {
+                    s.rotation.x += s.userData.rotSpeedX;
+                    s.rotation.y += s.userData.rotSpeedY;
+                    s.position.y += Math.sin(elapsed * 1.5 + s.userData.floatOffset) * 0.008;
+                });
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // ==========================================
+        // 10. INITIALIZATION ON WINDOW LOAD
+        // ==========================================
+        window.onload = function () {
+            initThreeBackground();
+            loadGame1();
+            loadGame2();
+            renderEssays();
+            switchTab('tab1');
+        };
+    </script>
+</body>
+</html>
